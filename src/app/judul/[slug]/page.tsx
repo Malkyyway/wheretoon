@@ -64,14 +64,14 @@ export default async function TitleDetailPage({
   const primaryLink = title.links[0];
   const metaLine = [
     title.author,
-    String(title.year),
+    title.year ? String(title.year) : null,
     title.episodes ? `${title.episodes} chapter` : null,
   ]
     .filter(Boolean)
     .join(" · ");
   const infoRows: [string, string][] = [
     ["Penulis", title.author ?? "-"],
-    ["Tahun", String(title.year)],
+    ["Tahun", title.year ? String(title.year) : "-"],
     ["Total chapter", title.episodes ? String(title.episodes) : "-"],
     ["Update terakhir", title.updatedAt ? formatDateID(title.updatedAt) : "-"],
   ];
