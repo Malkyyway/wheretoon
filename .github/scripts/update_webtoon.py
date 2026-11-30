@@ -376,12 +376,18 @@ def main():
             if os.path.exists(tmp): os.remove(tmp)
             return e['slug'], 'fail'
         # Option A (Mal, 2026-11-29): covers are stored at 192px wide so the
-        # catalog stays light as it grows. ffmpeg is preinstalled on the
-        # GitHub ubuntu runner; if it is missing/fails, keep the full-size file.
-        r2 = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp,
-                             '-vf', 'scale=192:-2', '-q:v', '4', out],
-                            capture_output=True)
-        if r2.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 2000:
+        # catalog stays light as it grows. The workflow installs ffmpeg via
+        # apt; if it is missing/fails anyway, keep the full-size file - a
+        # cover-resize failure must never kill the whole run (it did exactly
+        # that on 2026-11-30: FileNotFoundError 'ffmpeg' in run #2, because
+        # GitHub ubuntu runners do NOT ship ffmpeg preinstalled).
+        try:
+            r2 = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp,
+                                 '-vf', 'scale=192:-2', '-q:v', '4', out],
+                                capture_output=True)
+        except (FileNotFoundError, OSError):
+            r2 = None
+        if r2 is not None and r2.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 2000:
             os.remove(tmp)
             return e['slug'], 'ok'
         if os.path.exists(out): os.remove(out)
