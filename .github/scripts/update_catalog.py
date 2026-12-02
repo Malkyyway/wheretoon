@@ -128,6 +128,10 @@ def title_detail(mid):
                 elif tf == 3: out["author"] = _s(tv)
         elif fno == 3 and wt == 2:
             out["overview"] = _s(v)
+        elif fno == 18 and wt == 0:
+            # exact views count (2026-12-01 ratings; verified: One Piece
+            # 267,037,536 > Chainsaw Man 150,601,186 > Dandadan 100,213,938)
+            out["views"] = v
         elif fno == 31 and wt == 2:
             for tf, _, tv in pb_parse(v):
                 if tf == 1: out["tags"].append(_s(tv))
@@ -204,12 +208,13 @@ def make_entry(detail, existing_slugs):
             if g not in genres: genres.append(g)
     ep = f"\n    episodes: {detail['episodes']}," if detail.get("episodes") else ""
     up = f"\n    updatedAt: \"{detail['updated_at']}\"," if detail.get("updated_at") else ""
+    vw = f"\n    mangaPlusViews: {detail['views']}," if detail.get("views") else ""
     au = f"\n    author: {ts_str(detail['author'])}," if detail.get("author") else ""
     genres_ts = "[" + ", ".join(ts_str(g) for g in genres) + "]"
     entry = ('  {\n    id: %s,\n    slug: %s,\n    title: %s,\n    type: "manga",\n'
-             '    status: "ongoing",\n    genres: %s,\n    synopsis: "",%s%s%s\n'
+             '    status: "ongoing",\n    genres: %s,\n    synopsis: "",%s%s%s%s\n'
              '    links: [MANGAPLUS(%d)],\n  },') % (
-        ts_str(slug), ts_str(slug), ts_str(detail["title"]), genres_ts, au, ep, up, detail["id"])
+        ts_str(slug), ts_str(slug), ts_str(detail["title"]), genres_ts, au, ep, up, vw, detail["id"])
     return entry, slug
 
 def load_one_shots():
@@ -275,6 +280,14 @@ def main():
         old_ep = re.search(r"episodes: (\d+)", nb)
         old_up = re.search(r'updatedAt: "([^"]+)"', nb)
         old_up_null = re.search(r"updatedAt: null", nb)
+        # stats refresh (2026-12-01 ratings): overwrite with the fresh exact
+        # views count (views only grow)
+        vw = d.get("views")
+        old_vw = re.search(r"mangaPlusViews: (\d+)", nb)
+        if vw is not None and old_vw and int(old_vw.group(1)) != vw:
+            nb = nb.replace(f"mangaPlusViews: {old_vw.group(1)}", f"mangaPlusViews: {vw}")
+        if vw is not None and not old_vw:
+            nb = nb.replace("    links: [", f"    mangaPlusViews: {vw},\n    links: [")
         if ep is not None and old_ep and int(old_ep.group(1)) != ep:
             nb = nb.replace(f"episodes: {old_ep.group(1)}", f"episodes: {ep}")
         if upd and old_up and old_up.group(1) != upd:

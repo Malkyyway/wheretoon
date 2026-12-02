@@ -199,6 +199,32 @@ def main():
                 else:
                     print(f'  SKIP ambiguous: {title!r} (id {tid}) candidates={cands}')
                     continue
+        if not ex_title:
+            # Edition fallback (2026-12-01 dedupe lesson): Tappytoon sells
+            # mature titles in two editions ("X" and "X [Steamy]" / "[Uncut]").
+            # A new edition of an existing plain title must refresh that entry
+            # (add a link) instead of creating a second card. The stripped
+            # match requires a shared author name, because different works can
+            # share a base title (e.g. "Falling" GL by Gyechasooyeol vs
+            # "Falling [Steamy]" office romance by GomCookie - kept separate).
+            stripped = re.sub(r'\s*\[(Steamy|Uncut)\]\s*$', '', title)
+            if stripped != title:
+                scands = by_norm.get(norm(stripped), [])
+                auth_tokens = {norm(p) for p in
+                               ' / '.join(a.get('name', '') for a in rec.get('authors') or []).split('/')
+                               if norm(p)}
+                auth_tokens |= {t.replace(' ', '') for t in auth_tokens}
+                def _overlap(cand_title):
+                    ea = authors.get(slugify(cand_title), '')
+                    et = {norm(p) for p in ea.split('/') if norm(p)}
+                    et |= {t.replace(' ', '') for t in et}
+                    return bool(auth_tokens & et)
+                match = [c for c in scands if _overlap(c)]
+                if len(match) == 1:
+                    ex_title = match[0]
+                elif len(match) > 1:
+                    print(f'  SKIP ambiguous (edition): {title!r} (id {tid}) candidates={match}')
+                    continue
         nca = rec.get('newestChapterAccessibleAt')
         upd_at = nca[:10] if nca else None
         if ex_title:

@@ -53,6 +53,16 @@ function formatDateID(iso: string): string {
   });
 }
 
+/** Ringkas angka tayangan/pelanggan gaya Indonesia: 1,3 Miliar / 4,2 Jt / 414,6 Rb. */
+function formatCompactID(n: number): string {
+  const trim1 = (x: number) =>
+    x.toLocaleString("id-ID", { maximumFractionDigits: 1 });
+  if (n >= 1_000_000_000) return `${trim1(n / 1_000_000_000)} Miliar`;
+  if (n >= 1_000_000) return `${trim1(n / 1_000_000)} Jt`;
+  if (n >= 1_000) return `${trim1(n / 1_000)} Rb`;
+  return n.toLocaleString("id-ID");
+}
+
 export default async function TitleDetailPage({
   params,
 }: PageProps<"/judul/[slug]">) {
@@ -173,6 +183,29 @@ export default async function TitleDetailPage({
               </span>
             ))}
           </div>
+
+          {(title.webtoonViews || title.mangaPlusViews) && (
+            <div
+              className="mt-4 flex flex-wrap gap-2"
+              aria-label="Statistik popularitas per sumber"
+            >
+              {title.webtoonViews ? (
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  {formatCompactID(title.webtoonViews)} tayangan · WEBTOON
+                </span>
+              ) : null}
+              {title.webtoonSubs ? (
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  {formatCompactID(title.webtoonSubs)} pelanggan · WEBTOON
+                </span>
+              ) : null}
+              {title.mangaPlusViews ? (
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  {formatCompactID(title.mangaPlusViews)} tayangan · Manga Plus
+                </span>
+              ) : null}
+            </div>
+          )}
 
           <p className="mt-4 leading-relaxed text-slate-700 dark:text-zinc-300">
             {title.synopsis}

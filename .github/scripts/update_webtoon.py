@@ -160,12 +160,42 @@ def parse_genre_page(src, locale):
                     'author': htmllib.unescape(a.group(1).strip()), 'thumb': im.group(1)})
     return out
 
-def parse_detail(src):
+def parse_abbr(raw, locale):
+    # WEBTOON displays abbreviated counts ("1.3B", "4.2M" EN; "455,5JT",
+    # "1,5JT" ID), so the stored number is approximate. EN: B=1e9, M=1e6,
+    # K=1e3 (decimal ".", thousand ","). ID: M=1e9 (Miliar), JT=1e6 (Juta),
+    # RB=1e3 (Ribu), K=1e3 (decimal ",", thousand ".").
+    raw = (raw or '').strip()
+    if not raw:
+        return None
+    mult = {'B': 1_000_000_000, 'M': 1_000_000, 'K': 1_000} if locale == 'en' else \
+           {'M': 1_000_000_000, 'JT': 1_000_000, 'RB': 1_000, 'K': 1_000}
+    suffix = ''
+    for suf in sorted(mult, key=len, reverse=True):
+        if raw.upper().endswith(suf):
+            suffix = suf
+            raw = raw[:-len(suf)]
+            break
+    if locale == 'en':
+        raw = raw.replace(',', '')
+    else:
+        raw = raw.replace('.', '').replace(',', '.')
+    try:
+        return int(float(raw) * mult.get(suffix, 1))
+    except ValueError:
+        return None
+
+def parse_detail(src, locale='en'):
     out = {}
     m = re.search(r'<p class="summary">(.*?)</p>', src, re.S)
     if m: out['synopsis'] = htmllib.unescape(re.sub(r'\s+', ' ', m.group(1)).strip())
     m = re.search(r'property="com-linewebtoon:webtoon:author" content="([^"]+)"', src)
     if m: out['author'] = htmllib.unescape(m.group(1))
+    # stats (2026-12-01 ratings): grade_area views + subscribes
+    m = re.search(r'class="ico_view">view</span>\s*<em class="cnt">([^<]+)</em>', src)
+    if m: out['views'] = parse_abbr(m.group(1), locale)
+    m = re.search(r'class="ico_subscribe">subscribe</span>\s*<em class="cnt">([^<]+)</em>', src)
+    if m: out['subs'] = parse_abbr(m.group(1), locale)
     eps = [int(x) for x in re.findall(r'data-episode-no="(\d+)"', src)]
     dates = re.findall(r'<span class="date">([^<]+)</span>', src)
     if eps:
@@ -204,7 +234,7 @@ def fetch_status(locale):
 def fetch_detail(locale, entry):
     url = f"https://www.webtoons.com/{locale}/{entry['genre_slug']}/{entry['slug']}/list?title_no={entry['title_no']}"
     src = curl(url, cookies=(EN_COOKIES if locale == 'en' else None))
-    return parse_detail(src) if src else {}
+    return parse_detail(src, locale) if src else {}
 
 # ---------------- titles.ts ----------------
 def read_titles():
@@ -224,7 +254,7 @@ def genres_for(entry):
             if mapped not in out: out.append(mapped)
     return out[:3] or ['Drama']
 
-def entry_text(slug, title, alt, status, genres, syn, author, eps, upd_at, links):
+def entry_text(slug, title, alt, status, genres, syn, author, eps, upd_at, links, views=None, subs=None):
     lines = ['  {', f'    id: {ts_str(slug)},', f'    slug: {ts_str(slug)},', f'    title: {ts_str(title)},']
     if alt: lines.append(f'    altTitles: [{", ".join(ts_str(a) for a in alt)}],')
     lines += [f'    type: "manhwa",', f'    status: {ts_str(status)},',
@@ -233,6 +263,8 @@ def entry_text(slug, title, alt, status, genres, syn, author, eps, upd_at, links
     if author: lines.append(f'    author: {ts_str(author)},')
     if eps: lines.append(f'    episodes: {eps},')
     if upd_at: lines.append(f'    updatedAt: {ts_str(upd_at)},')
+    if views: lines.append(f'    webtoonViews: {views},')
+    if subs: lines.append(f'    webtoonSubs: {subs},')
     lines += ['    links: ['] + [f'      {l},' for l in links] + ['    ],', '  },']
     return '\n'.join(lines)
 
@@ -271,9 +303,13 @@ def main():
             upd_at = max([d_en.get('updated_at') or '', d_id.get('updated_at') or ''])
             if eps <= 15 and upd_at and upd_at < '2023-01-01':
                 eps, upd_at = 0, ''
-            if eps or upd_at:
+            # stats: EN detail preferred (same rule as the 2026-12-01 bulk fill)
+            views = d_en.get('views') or d_id.get('views')
+            subs = d_en.get('subs') or d_id.get('subs')
+            if eps or upd_at or views or subs:
                 refreshes.append({'key': key, 'title': by_norm.get(key) or clean_title((en_c or id_c)['title']),
                                   'episodes': eps or None, 'updated_at': upd_at or None,
+                                  'views': views, 'subs': subs,
                                   'add_links': []})
             continue
         # new series: fetch details, build entry
@@ -289,6 +325,8 @@ def main():
         upd_at = max([d_en.get('updated_at') or '', d_id.get('updated_at') or ''])
         if eps <= 15 and upd_at and upd_at < '2023-01-01':
             eps, upd_at = 0, ''
+        views = d_en.get('views') or d_id.get('views')
+        subs = d_en.get('subs') or d_id.get('subs')
         genres = genres_for(en_c or id_c)
         if en_c and id_c:
             for g in genres_for(id_c):
@@ -310,7 +348,7 @@ def main():
         if en_c: links.append(f"WEBTOON_EN(\"{en_c['genre_slug']}/{en_c['slug']}/list?title_no={en_c['title_no']}\")")
         if id_c: links.append(f"WEBTOON_ID(\"{id_c['genre_slug']}/{id_c['slug']}/list?title_no={id_c['title_no']}\")")
         thumb = (en_c or {}).get('thumb') or (id_c or {}).get('thumb') or ''
-        new_entries.append({'slug': slug, 'text': entry_text(slug, title, alt, status, genres, syn, author, eps or None, upd_at or None, links), 'thumb': thumb})
+        new_entries.append({'slug': slug, 'text': entry_text(slug, title, alt, status, genres, syn, author, eps or None, upd_at or None, links, views, subs), 'thumb': thumb})
     print(f'new series: {len(new_entries)} | refresh candidates: {len(refreshes)}', flush=True)
     for e in new_entries[:10]: print('  NEW', e['slug'])
     if args.check:
@@ -353,8 +391,22 @@ def main():
                     else:
                         new_block = new_block.replace('    links: [', f'    episodes: {fresh_ep},\n    links: [', 1)
                 refreshed += 1
+        # stats refresh (2026-12-01 ratings): overwrite with the fresh
+        # platform numbers (views/subs only grow; the values are abbreviated
+        # anyway, so a re-fetch is the honest source of truth)
+        for field, val in (('webtoonViews', r.get('views')), ('webtoonSubs', r.get('subs'))):
+            if not val:
+                continue
+            if re.search(rf'    {field}: \d+,', new_block):
+                new_block = re.sub(rf'    {field}: \d+,', f'    {field}: {val},', new_block, count=1)
+            else:
+                new_block = new_block.replace('    links: [', f'    {field}: {val},\n    links: [', 1)
         if new_block != block:
             src = src[:mm.start()] + new_block + src[mm.end():]
+            if not fresh_upd:
+                # counted here only when the stats-only refresh changed the
+                # block (entries with a fresh updatedAt were counted above)
+                refreshed += 1
     print(f'refreshed {refreshed} existing entries')
     m = re.search(r'\n  \},\n\];', src)
     assert m, 'array end not found'

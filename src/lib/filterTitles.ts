@@ -29,13 +29,14 @@ export function filterTitles(
 }
 
 /** Kunci sortir katalog, dibaca dari query param `?sort=`. */
-export type SortKey = "default" | "terbaru" | "az" | "chapter";
+export type SortKey = "default" | "terbaru" | "az" | "chapter" | "populer";
 
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "default", label: "Default" },
   { value: "terbaru", label: "Terbaru" },
   { value: "az", label: "A-Z" },
   { value: "chapter", label: "Chapter terbanyak" },
+  { value: "populer", label: "Terpopuler" },
 ];
 
 /** Ubah nilai mentah `sort` dari URL menjadi kunci sortir yang valid. */
@@ -43,15 +44,17 @@ export function parseSortParam(
   value: string | string[] | undefined,
 ): SortKey {
   const raw = Array.isArray(value) ? value[0] : value;
-  if (raw === "terbaru" || raw === "az" || raw === "chapter") return raw;
+  if (raw === "terbaru" || raw === "az" || raw === "chapter" || raw === "populer") return raw;
   return "default";
 }
 
 /**
  * Urutkan judul sesuai kunci sortir. "default" mengembalikan urutan
  * katalog apa adanya; "terbaru" menaruh judul tanpa updatedAt paling
- * akhir; "chapter" menaruh judul tanpa episode count paling akhir.
- * Tidak mengubah array masukan.
+ * akhir; "chapter" menaruh judul tanpa episode count paling akhir;
+ * "populer" mengurutkan dari nilai tayangan terbesar lintas sumber
+ * (max WEBTOON views, Manga Plus views) dan menaruh judul tanpa
+ * statistik paling akhir. Tidak mengubah array masukan.
  */
 export function sortTitles(titles: Title[], sort: SortKey): Title[] {
   switch (sort) {
@@ -66,6 +69,12 @@ export function sortTitles(titles: Title[], sort: SortKey): Title[] {
     case "chapter":
       return [...titles].sort(
         (a, b) => (b.episodes ?? -1) - (a.episodes ?? -1),
+      );
+    case "populer":
+      return [...titles].sort(
+        (a, b) =>
+          Math.max(b.webtoonViews ?? 0, b.mangaPlusViews ?? 0) -
+          Math.max(a.webtoonViews ?? 0, a.mangaPlusViews ?? 0),
       );
     default:
       return titles;
