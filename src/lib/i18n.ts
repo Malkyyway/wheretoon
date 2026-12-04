@@ -179,6 +179,26 @@ export const STRINGS = {
     authContinueFacebook: "Lanjut dengan Facebook",
     authContinueDiscord: "Lanjut dengan Discord",
     authCallbackError: "Login gagal. Coba lagi.",
+    authForgotLink: "Lupa password?",
+    authTitleForgot: "Lupa Password",
+    authForgotDesc:
+      "Masukkan email akunmu - kami kirim link untuk reset password.",
+    authForgotSubmit: "Kirim link reset",
+    authForgotSent:
+      "Link reset sudah dikirim ke email kamu. Cek inbox dan folder spam, lalu klik link di email itu.",
+    authForgotBack: "Kembali masuk",
+    authTitleReset: "Reset Password",
+    authNewPassword: "Password baru",
+    authConfirmPassword: "Konfirmasi password baru",
+    authResetHint: "Minimal 8 karakter",
+    authResetSubmit: "Simpan password baru",
+    authResetMismatch: "Password baru dan konfirmasinya tidak sama.",
+    authResetTooShort: "Password baru minimal 8 karakter.",
+    authResetSuccess:
+      "Password berhasil diganti. Kamu bisa masuk dengan password barumu.",
+    authResetNoSession:
+      "Buka halaman ini lewat link reset yang kami kirim ke email kamu. Kalau belum minta link, minta dulu di halaman lupa password.",
+    authResetRequestLink: "Minta link reset",
     footerLegal: "Legal",
     footerTerms: "Ketentuan Layanan",
     footerPrivacy: "Kebijakan Privasi",
@@ -394,6 +414,26 @@ export const STRINGS = {
     authContinueFacebook: "Continue with Facebook",
     authContinueDiscord: "Continue with Discord",
     authCallbackError: "Sign-in failed. Try again.",
+    authForgotLink: "Forgot password?",
+    authTitleForgot: "Forgot Password",
+    authForgotDesc:
+      "Enter your account email - we will send you a password reset link.",
+    authForgotSubmit: "Send reset link",
+    authForgotSent:
+      "The reset link has been sent to your email. Check your inbox and spam folder, then click the link in the email.",
+    authForgotBack: "Back to sign in",
+    authTitleReset: "Reset Password",
+    authNewPassword: "New password",
+    authConfirmPassword: "Confirm new password",
+    authResetHint: "At least 8 characters",
+    authResetSubmit: "Save new password",
+    authResetMismatch: "The new password and its confirmation do not match.",
+    authResetTooShort: "The new password must be at least 8 characters.",
+    authResetSuccess:
+      "Your password has been changed. You can now sign in with your new password.",
+    authResetNoSession:
+      "Open this page through the reset link we sent to your email. If you have not requested a link yet, request one from the forgot password page.",
+    authResetRequestLink: "Request a reset link",
     footerLegal: "Legal",
     footerTerms: "Terms of Service",
     footerPrivacy: "Privacy Policy",

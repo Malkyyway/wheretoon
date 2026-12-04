@@ -79,19 +79,29 @@ export default function LoginPage() {
             />
           </label>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-slate-700 dark:text-zinc-300">
-              {t(locale, "authPassword")}
-            </span>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              className={inputClass}
-            />
-          </label>
+          <div className="flex flex-col gap-1.5">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium text-slate-700 dark:text-zinc-300">
+                {t(locale, "authPassword")}
+              </span>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                className={inputClass}
+              />
+            </label>
+            <p className="text-right">
+              <Link
+                href="/forgot-password"
+                className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-300"
+              >
+                {t(locale, "authForgotLink")}
+              </Link>
+            </p>
+          </div>
 
           {error && (
             <p
