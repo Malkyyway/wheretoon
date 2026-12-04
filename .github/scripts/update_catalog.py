@@ -189,6 +189,10 @@ TAG_TO_GENRES = {
 }
 
 def ts_str(s):
+    # Site style rule: no long dashes anywhere (em/en dash, horizontal bar
+    # -> "-"), and collapse whitespace runs so a raw newline can never
+    # break a TS string literal (2026-12-02 bilingual lesson).
+    s = re.sub(r'\s+', ' ', (s or '').replace('\u2014', '-').replace('\u2013', '-').replace('\u2015', '-')).strip()
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 def load_existing():
@@ -210,11 +214,14 @@ def make_entry(detail, existing_slugs):
     up = f"\n    updatedAt: \"{detail['updated_at']}\"," if detail.get("updated_at") else ""
     vw = f"\n    mangaPlusViews: {detail['views']}," if detail.get("views") else ""
     au = f"\n    author: {ts_str(detail['author'])}," if detail.get("author") else ""
+    # EN synopsis for the EN locale (bilingual build 2026-12-02): the
+    # Manga Plus overview is English; `synopsis` stays empty (no ID text).
+    se = f"\n    synopsisEn: {ts_str(detail['overview'])}," if detail.get("overview") else ""
     genres_ts = "[" + ", ".join(ts_str(g) for g in genres) + "]"
     entry = ('  {\n    id: %s,\n    slug: %s,\n    title: %s,\n    type: "manga",\n'
-             '    status: "ongoing",\n    genres: %s,\n    synopsis: "",%s%s%s%s\n'
+             '    status: "ongoing",\n    genres: %s,\n    synopsis: "",%s%s%s%s%s\n'
              '    links: [MANGAPLUS(%d)],\n  },') % (
-        ts_str(slug), ts_str(slug), ts_str(detail["title"]), genres_ts, au, ep, up, vw, detail["id"])
+        ts_str(slug), ts_str(slug), ts_str(detail["title"]), genres_ts, se, au, ep, up, vw, detail["id"])
     return entry, slug
 
 def load_one_shots():

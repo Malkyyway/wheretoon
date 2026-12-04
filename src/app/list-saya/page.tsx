@@ -4,7 +4,6 @@ import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { getTitleBySlug } from "@/data/titles";
 import {
-  STATUS_LABEL_ID,
   countByStatus,
   getListServerSnapshot,
   getListSnapshot,
@@ -19,6 +18,8 @@ import {
 } from "@/lib/tracker";
 import CoverArt from "@/components/CoverArt";
 import Dropdown from "@/components/Dropdown";
+import { useLocale } from "@/components/LocaleProvider";
+import { t, trackerStatusLabel } from "@/lib/i18n";
 
 const STATUS_ORDER: ListStatus[] = ["reading", "plan", "completed"];
 
@@ -32,25 +33,26 @@ export default function ListSayaPage() {
   const entries = Object.values(list).sort((a, b) => b.updatedAt - a.updatedAt);
   const counts = countByStatus(list);
   const totalChapters = entries.reduce((sum, e) => sum + (e.chapter || 0), 0);
+  const { locale } = useLocale();
 
   const stats = [
-    { label: "Total judul", value: entries.length },
-    { label: "Lagi dibaca", value: counts.reading },
-    { label: "Selesai", value: counts.completed },
-    { label: "Mau dibaca", value: counts.plan },
-    { label: "Total chapter dibaca", value: totalChapters },
+    { label: t(locale, "listStatTotal"), value: entries.length },
+    { label: t(locale, "listStatReading"), value: counts.reading },
+    { label: t(locale, "listStatCompleted"), value: counts.completed },
+    { label: t(locale, "listStatPlan"), value: counts.plan },
+    { label: t(locale, "listStatChapters"), value: totalChapters },
   ];
 
   return (
     <div>
       <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-        List Saya
+        {t(locale, "listTitle")}
       </h1>
       <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
         {entries.length === 0
-          ? "List bacaanmu masih kosong."
-          : `${counts.reading} lagi dibaca · ${counts.plan} mau dibaca · ${counts.completed} selesai`}{" "}
-        Data tersimpan di browser ini (localStorage).
+          ? t(locale, "listEmptySub")
+          : `${counts.reading} ${t(locale, "listSummaryReading")} · ${counts.plan} ${t(locale, "listSummaryPlan")} · ${counts.completed} ${t(locale, "listSummaryCompleted")}`}{" "}
+        {t(locale, "listStorageNote")}
       </p>
 
       {entries.length > 0 && (
@@ -92,17 +94,16 @@ export default function ListSayaPage() {
             </svg>
           </span>
           <h2 className="mt-5 text-xl font-bold text-slate-900 dark:text-white">
-            List bacaanmu masih kosong
+            {t(locale, "listEmptyTitle")}
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500 dark:text-zinc-400">
-            Buka halaman judul lalu pilih status “Lagi dibaca” atau “Mau dibaca”.
-            Progress chapter-nya otomatis tersimpan di sini.
+            {t(locale, "listEmptyDesc")}
           </p>
           <Link
             href="/"
             className="mt-6 inline-block rounded-full bg-emerald-500 px-5 py-2.5 text-sm font-bold text-black transition hover:bg-emerald-400"
           >
-            Jelajahi katalog
+            {t(locale, "listExplore")}
           </Link>
         </div>
       ) : (
@@ -111,9 +112,9 @@ export default function ListSayaPage() {
             const group = entries.filter((e) => e.status === status);
             if (group.length === 0) return null;
             return (
-              <section key={status} aria-label={STATUS_LABEL_ID[status]}>
+              <section key={status} aria-label={trackerStatusLabel(locale, status)}>
                 <h2 className="mb-3 text-lg font-bold text-slate-900 dark:text-white">
-                  {STATUS_LABEL_ID[status]} ({group.length})
+                  {trackerStatusLabel(locale, status)} ({group.length})
                 </h2>
                 <ul className="space-y-3">
                   {group.map((entry) => (
@@ -144,6 +145,7 @@ function ListRow({
   onUpdate: (next: ReadingList) => void;
 }) {
   const title = getTitleBySlug(entry.slug);
+  const { locale } = useLocale();
   if (!title) return null;
 
   return (
@@ -165,7 +167,7 @@ function ListRow({
           <span className="inline-flex items-center rounded-full border border-slate-300 dark:border-white/15">
             <button
               type="button"
-              aria-label="Kurangi chapter"
+              aria-label={t(locale, "trackerDecChapter")}
               onClick={() =>
                 onUpdate(setChapter(list, entry.slug, entry.chapter - 1))
               }
@@ -184,12 +186,12 @@ function ListRow({
               onChange={(e) =>
                 onUpdate(setChapter(list, entry.slug, Number(e.target.value)))
               }
-              aria-label="Nomor chapter"
+              aria-label={t(locale, "trackerChapterNum")}
               className="h-8 w-10 bg-transparent text-center text-sm font-bold text-slate-900 focus:outline-none dark:text-white"
             />
             <button
               type="button"
-              aria-label="Tambah chapter"
+              aria-label={t(locale, "trackerIncChapter")}
               onClick={() =>
                 onUpdate(setChapter(list, entry.slug, entry.chapter + 1))
               }
@@ -200,13 +202,13 @@ function ListRow({
           </span>
           <Dropdown
             value={entry.status}
-            options={(Object.keys(STATUS_LABEL_ID) as ListStatus[]).map(
-              (s) => ({ value: s, label: STATUS_LABEL_ID[s] }),
+            options={(["reading", "plan", "completed"] as ListStatus[]).map(
+              (s) => ({ value: s, label: trackerStatusLabel(locale, s) }),
             )}
             onChange={(s) =>
               onUpdate(upsertEntry(list, entry.slug, { status: s }))
             }
-            ariaLabel="Status baca"
+            ariaLabel={t(locale, "trackerStatusAria")}
             buttonClassName="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-white/15 dark:bg-white/5 dark:text-zinc-200"
           />
           {title.links[0] && (
@@ -216,13 +218,13 @@ function ListRow({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-bold text-black transition hover:bg-emerald-400"
             >
-              Lanjutkan membaca ↗
+              {t(locale, "listContinue")} ↗
             </a>
           )}
           <button
             type="button"
             onClick={() => onUpdate(removeEntry(list, entry.slug))}
-            aria-label={`Hapus ${title.title} dari list`}
+            aria-label={`${t(locale, "listRemoveAria")} ${title.title} ${t(locale, "listRemoveAriaSuffix")}`}
             className="ml-auto flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500 dark:text-zinc-500 dark:hover:text-rose-400"
           >
             <svg

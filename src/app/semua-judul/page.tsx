@@ -4,7 +4,9 @@ import { TITLES, getAllGenres, type TitleStatus } from "@/data/titles";
 import { parsePageParam } from "@/lib/pagination";
 import { parseSortParam, type StatusFilter } from "@/lib/filterTitles";
 import AllTitlesBrowser from "@/components/AllTitlesBrowser";
-import RandomButton from "@/components/RandomButton";
+import SemuaJudulHeader, {
+  SemuaJudulFallback,
+} from "@/components/SemuaJudulHeader";
 
 export const metadata: Metadata = {
   title: { absolute: "Semua Judul | WhereToon" },
@@ -73,24 +75,8 @@ export default function SemuaJudulPage({
   const genres = getAllGenres();
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Semua Judul
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
-            Katalog kurasi dengan tautan baca resmi - tanpa situs bajakan.
-          </p>
-        </div>
-        <RandomButton slugs={TITLES.map((t) => t.slug)} />
-      </div>
-      <Suspense
-        fallback={
-          <p className="text-sm text-slate-500 dark:text-zinc-400">
-            Memuat katalog...
-          </p>
-        }
-      >
+      <SemuaJudulHeader slugs={TITLES.map((t) => t.slug)} />
+      <Suspense fallback={<SemuaJudulFallback />}>
         <BrowserLoader searchParams={searchParams} genres={genres} />
       </Suspense>
     </div>

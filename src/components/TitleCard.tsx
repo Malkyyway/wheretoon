@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import type { Title } from "@/data/titles";
-import { STATUS_LABEL } from "@/data/titles";
 import CoverArt from "./CoverArt";
 import QuickAddButton from "./QuickAddButton";
+import { useLocale } from "./LocaleProvider";
+import { formatDateShort, statusLabel } from "@/lib/i18n";
 
 const STATUS_STYLE: Record<string, string> = {
   ongoing: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
@@ -16,12 +19,8 @@ const STATUS_DOT: Record<string, string> = {
   hiatus: "bg-amber-500",
 };
 
-function formatDateShort(iso: string): string {
-  const d = new Date(`${iso}T00:00:00`);
-  return d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
-}
-
 export default function TitleCard({ title }: { title: Title }) {
+  const { locale } = useLocale();
   return (
     <article className="group relative overflow-hidden rounded-2xl bg-white transition duration-200 hover:ring-1 hover:ring-emerald-500/60 dark:bg-white/[0.04] dark:hover:ring-emerald-400/60">
       <Link href={`/judul/${title.slug}`} className="block">
@@ -39,12 +38,12 @@ export default function TitleCard({ title }: { title: Title }) {
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${STATUS_STYLE[title.status]}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[title.status]}`} />
-              {STATUS_LABEL[title.status]}
+              {statusLabel(locale, title.status)}
             </span>
             <span className="text-slate-500 dark:text-zinc-400">{title.year}</span>
             {title.updatedAt && (
               <span className="ml-auto text-slate-500 dark:text-zinc-400">
-                {formatDateShort(title.updatedAt)}
+                {formatDateShort(title.updatedAt, locale)}
               </span>
             )}
           </div>

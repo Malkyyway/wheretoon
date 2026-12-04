@@ -14,6 +14,8 @@ import { buildPageHref, paginate, parsePageParam } from "@/lib/pagination";
 import CatalogFilters from "./CatalogFilters";
 import Pagination from "./Pagination";
 import TitleCard from "./TitleCard";
+import { useLocale } from "./LocaleProvider";
+import { t } from "@/lib/i18n";
 
 const VALID_STATUSES: StatusFilter[] = [
   "semua",
@@ -80,6 +82,7 @@ export default function AllTitlesBrowser({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { locale } = useLocale();
   const [query, setQuery] = useState(initialQuery);
   const [genre, setGenre] = useState(initialGenre);
   const [status, setStatus] = useState<StatusFilter>(initialStatus);
@@ -147,18 +150,18 @@ export default function AllTitlesBrowser({
   );
 
   return (
-    <section aria-label="Katalog semua judul">
+    <section aria-label={t(locale, "catalogAria")}>
       <Suspense fallback={null}>
         <UrlSync genres={genres} onSync={syncFromUrl} />
       </Suspense>
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <p className="text-sm text-slate-500 dark:text-zinc-400">
-          Menampilkan{" "}
+          {t(locale, "showing")}{" "}
           <span className="font-bold text-slate-900 dark:text-white">
             {total === 0 ? 0 : `${start}-${end}`}
           </span>{" "}
-          dari {total} judul
+          {t(locale, "showingOf")} {total} {t(locale, "showingTitles")}
         </p>
       </div>
 
@@ -176,8 +179,7 @@ export default function AllTitlesBrowser({
 
       {filtered.length === 0 ? (
         <p className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500 dark:border-white/15 dark:bg-white/[0.02] dark:text-zinc-400">
-          Tidak ada judul yang cocok dengan pencarian kamu. Coba kata kunci atau
-          genre lain.
+          {t(locale, "catalogEmpty")}
         </p>
       ) : (
         <>

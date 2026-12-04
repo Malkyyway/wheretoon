@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { buildPageHref } from "@/lib/pagination";
+import { useLocale } from "./LocaleProvider";
+import { t } from "@/lib/i18n";
 
 /**
  * Komponen paginasi bersama untuk /update-terbaru, /semua-judul, dan
@@ -50,6 +52,8 @@ export default function Pagination({
   basePath: string;
   extraParams?: Record<string, string>;
 }) {
+  const { locale } = useLocale();
+
   if (totalPages <= 1) return null;
 
   const hrefFor = (page: number) =>
@@ -57,20 +61,20 @@ export default function Pagination({
 
   return (
     <nav
-      aria-label="Paginasi"
+      aria-label={t(locale, "pagination")}
       className="mt-8 flex flex-wrap items-center justify-center gap-1.5"
     >
       {currentPage > 1 ? (
         <Link
           href={hrefFor(currentPage - 1)}
-          aria-label="Ke halaman sebelumnya"
+          aria-label={t(locale, "paginationPrevAria")}
           className={NAV_LINK}
         >
-          ← Sebelumnya
+          ← {t(locale, "paginationPrev")}
         </Link>
       ) : (
         <span aria-disabled="true" className={DISABLED}>
-          ← Sebelumnya
+          ← {t(locale, "paginationPrev")}
         </span>
       )}
 
@@ -91,7 +95,7 @@ export default function Pagination({
           <Link
             key={item}
             href={hrefFor(item)}
-            aria-label={`Ke halaman ${item}`}
+            aria-label={`${t(locale, "paginationPageAria")} ${item}`}
             className={PAGE_LINK}
           >
             {item}
@@ -102,14 +106,14 @@ export default function Pagination({
       {currentPage < totalPages ? (
         <Link
           href={hrefFor(currentPage + 1)}
-          aria-label="Ke halaman berikutnya"
+          aria-label={t(locale, "paginationNextAria")}
           className={NAV_LINK}
         >
-          Berikutnya →
+          {t(locale, "paginationNext")} →
         </Link>
       ) : (
         <span aria-disabled="true" className={DISABLED}>
-          Berikutnya →
+          {t(locale, "paginationNext")} →
         </span>
       )}
     </nav>

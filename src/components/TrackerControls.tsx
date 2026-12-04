@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import {
-  STATUS_LABEL_ID,
   getEntry,
   getListServerSnapshot,
   getListSnapshot,
@@ -14,6 +13,8 @@ import {
   type ListStatus,
   type ReadingList,
 } from "@/lib/tracker";
+import { useLocale } from "./LocaleProvider";
+import { t, trackerStatusLabel } from "@/lib/i18n";
 
 const STATUS_ORDER: ListStatus[] = ["reading", "plan", "completed"];
 
@@ -33,6 +34,7 @@ export default function TrackerControls({
   const entry = getEntry(list, slug);
 
   const update = (next: ReadingList) => saveList(next);
+  const { locale } = useLocale();
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-white/[0.04]">
@@ -50,13 +52,13 @@ export default function TrackerControls({
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z" />
           <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
         </svg>
-        Tracker baca
+        {t(locale, "trackerTitle")}
       </h2>
 
       <div
         className="mt-4 flex rounded-full bg-slate-100 p-1 dark:bg-white/5"
         role="group"
-        aria-label="Status baca"
+        aria-label={t(locale, "trackerStatusAria")}
       >
         {STATUS_ORDER.map((status) => {
           const active = entry?.status === status;
@@ -72,7 +74,7 @@ export default function TrackerControls({
               }`}
               aria-pressed={active}
             >
-              {STATUS_LABEL_ID[status]}
+              {trackerStatusLabel(locale, status)}
             </button>
           );
         })}
@@ -83,7 +85,7 @@ export default function TrackerControls({
           <span className="inline-flex items-center rounded-full border border-slate-300 dark:border-white/15">
             <button
               type="button"
-              aria-label="Kurangi chapter"
+              aria-label={t(locale, "trackerDecChapter")}
               onClick={() =>
                 update(setChapter(list, slug, (entry.chapter ?? 0) - 1))
               }
@@ -99,12 +101,12 @@ export default function TrackerControls({
               onChange={(e) =>
                 update(setChapter(list, slug, Number(e.target.value)))
               }
-              aria-label="Nomor chapter"
+              aria-label={t(locale, "trackerChapterNum")}
               className="h-9 w-12 bg-transparent text-center text-sm font-bold text-slate-900 focus:outline-none dark:text-white"
             />
             <button
               type="button"
-              aria-label="Tambah chapter"
+              aria-label={t(locale, "trackerIncChapter")}
               onClick={() =>
                 update(setChapter(list, slug, (entry.chapter ?? 0) + 1))
               }
@@ -114,7 +116,7 @@ export default function TrackerControls({
             </button>
           </span>
           <span className="text-sm text-slate-500 dark:text-zinc-400">
-            chapter terakhir dibaca
+            {t(locale, "trackerLastRead")}
           </span>
         </div>
       )}
@@ -127,10 +129,10 @@ export default function TrackerControls({
             rel="noopener noreferrer"
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-black transition hover:bg-emerald-400"
           >
-            Baca di {primaryLink.platform} ↗
+            {t(locale, "detailReadOn")} {primaryLink.platform} ↗
           </a>
           <p className="mt-2 text-center text-xs text-slate-500 dark:text-zinc-400">
-            Tautan membuka halaman judul di platform resmi.
+            {t(locale, "trackerLinkNote")}
           </p>
         </>
       )}
@@ -141,14 +143,13 @@ export default function TrackerControls({
           onClick={() => update(removeEntry(list, slug))}
           className="mt-3 text-sm font-medium text-rose-600 hover:text-rose-700 hover:underline dark:text-rose-400 dark:hover:text-rose-300"
         >
-          Hapus dari list saya
+          {t(locale, "trackerRemove")}
         </button>
       )}
 
       {!entry && (
         <p className="mt-3 text-sm text-slate-500 dark:text-zinc-400">
-          Belum ada di list kamu. Pilih status di atas untuk mulai melacak progres
-          baca judul ini. Data tersimpan di browser kamu.
+          {t(locale, "trackerEmpty")}
         </p>
       )}
     </div>

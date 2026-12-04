@@ -111,6 +111,10 @@ def slugify(title):
     return s.strip('-')
 
 def ts_str(s):
+    # Site style rule: no long dashes anywhere (em/en dash, horizontal bar
+    # -> "-"), and collapse whitespace runs so a raw newline can never
+    # break a TS string literal (2026-12-02 bilingual lesson).
+    s = re.sub(r'\s+', ' ', (s or '').replace('\u2014', '-').replace('\u2013', '-').replace('\u2015', '-')).strip()
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 def parse_date(s):
@@ -254,12 +258,16 @@ def genres_for(entry):
             if mapped not in out: out.append(mapped)
     return out[:3] or ['Drama']
 
-def entry_text(slug, title, alt, status, genres, syn, author, eps, upd_at, links, views=None, subs=None):
+def entry_text(slug, title, alt, status, genres, syn, author, eps, upd_at, links, views=None, subs=None, syn_en=None):
     lines = ['  {', f'    id: {ts_str(slug)},', f'    slug: {ts_str(slug)},', f'    title: {ts_str(title)},']
     if alt: lines.append(f'    altTitles: [{", ".join(ts_str(a) for a in alt)}],')
     lines += [f'    type: "manhwa",', f'    status: {ts_str(status)},',
               f'    genres: [{", ".join(ts_str(g) for g in genres)}],',
               f'    synopsis: {ts_str(syn)},']
+    # EN synopsis for the EN locale (bilingual build 2026-12-02): only when
+    # it differs from the (Indonesian-preferred) synopsis above.
+    if syn_en and syn_en != syn:
+        lines.append(f'    synopsisEn: {ts_str(syn_en)},')
     if author: lines.append(f'    author: {ts_str(author)},')
     if eps: lines.append(f'    episodes: {eps},')
     if upd_at: lines.append(f'    updatedAt: {ts_str(upd_at)},')
@@ -320,6 +328,7 @@ def main():
         upd = ((en_c and en_c['title_no'] in upd_en) or (id_c and id_c['title_no'] in upd_id))
         status = 'completed' if (comp and not upd) else 'ongoing'
         syn = (d_id.get('synopsis') or '') or (d_en.get('synopsis') or '')
+        syn_en = (d_en.get('synopsis') or '') if (d_id.get('synopsis') and d_en.get('synopsis') and d_en.get('synopsis') != d_id.get('synopsis')) else None
         author = (d_en.get('author') or '') or (d_id.get('author') or '') or (en_c or id_c)['author']
         eps = max([(d_en.get('episodes') or 0), (d_id.get('episodes') or 0)])
         upd_at = max([d_en.get('updated_at') or '', d_id.get('updated_at') or ''])
@@ -348,7 +357,7 @@ def main():
         if en_c: links.append(f"WEBTOON_EN(\"{en_c['genre_slug']}/{en_c['slug']}/list?title_no={en_c['title_no']}\")")
         if id_c: links.append(f"WEBTOON_ID(\"{id_c['genre_slug']}/{id_c['slug']}/list?title_no={id_c['title_no']}\")")
         thumb = (en_c or {}).get('thumb') or (id_c or {}).get('thumb') or ''
-        new_entries.append({'slug': slug, 'text': entry_text(slug, title, alt, status, genres, syn, author, eps or None, upd_at or None, links, views, subs), 'thumb': thumb})
+        new_entries.append({'slug': slug, 'text': entry_text(slug, title, alt, status, genres, syn, author, eps or None, upd_at or None, links, views, subs, syn_en), 'thumb': thumb})
     print(f'new series: {len(new_entries)} | refresh candidates: {len(refreshes)}', flush=True)
     for e in new_entries[:10]: print('  NEW', e['slug'])
     if args.check:

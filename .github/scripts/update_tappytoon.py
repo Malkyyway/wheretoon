@@ -66,7 +66,8 @@ def slugify(title):
 def ts_str(s):
     # Collapse all whitespace runs: a raw newline inside a TS string literal
     # breaks the file (TS1005, 2026-11-29 Manta lesson).
-    s = re.sub(r'\s+', ' ', s or '').strip()
+    # Site style rule: no long dashes anywhere (em/en dash, horizontal bar -> "-").
+    s = re.sub(r'\s+', ' ', (s or '').replace('\u2014', '-').replace('\u2013', '-').replace('\u2015', '-')).strip()
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 # ---------------- API ----------------

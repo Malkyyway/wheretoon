@@ -4,6 +4,7 @@ import { TITLES } from "@/data/titles";
 import { PAGE_SIZE, paginate, parsePageParam } from "@/lib/pagination";
 import Pagination from "@/components/Pagination";
 import TitleCard from "@/components/TitleCard";
+import PageHeader, { CountLine } from "@/components/PageHeader";
 
 export const metadata: Metadata = {
   title: { absolute: "Update Terbaru | WhereToon" },
@@ -37,15 +38,7 @@ async function PageCount({ searchParams }: { searchParams: SearchParams }) {
     getAllByUpdated(),
     parsePageParam(params.page),
   );
-  return (
-    <p className="text-sm text-slate-500 dark:text-zinc-400">
-      Menampilkan{" "}
-      <span className="font-bold text-slate-900 dark:text-white">
-        {start}-{end}
-      </span>{" "}
-      dari {total} judul
-    </p>
-  );
+  return <CountLine start={start} end={end} total={total} />;
 }
 
 async function UpdateGrid({ searchParams }: { searchParams: SearchParams }) {
@@ -94,23 +87,10 @@ export default function UpdateTerbaruPage({
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Update Terbaru
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
-            Episode terbaru yang terverifikasi
-          </p>
-        </div>
+        <PageHeader titleKey="pageRecentTitle" descKey="pageRecentDesc" />
         <Suspense
           fallback={
-            <p className="text-sm text-slate-500 dark:text-zinc-400">
-              Menampilkan{" "}
-              <span className="font-bold text-slate-900 dark:text-white">
-                1-{PAGE_SIZE}
-              </span>{" "}
-              dari {TITLES.length} judul
-            </p>
+            <CountLine start={1} end={PAGE_SIZE} total={TITLES.length} />
           }
         >
           <PageCount searchParams={searchParams} />

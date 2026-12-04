@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SearchPalette from "./SearchPalette";
+import LocaleToggle from "./LocaleToggle";
+import { useLocale } from "./LocaleProvider";
+import { t } from "@/lib/i18n";
 import { useTheme, type ThemeChoice } from "./ThemeProvider";
 
 function SunIcon({ className = "h-5 w-5" }: { className?: string }) {
@@ -75,12 +78,6 @@ function CheckIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-const THEME_OPTIONS: { value: ThemeChoice; label: string; icon: typeof SunIcon }[] = [
-  { value: "light", label: "Terang", icon: SunIcon },
-  { value: "dark", label: "Gelap", icon: MoonIcon },
-  { value: "system", label: "Sistem", icon: MonitorIcon },
-];
-
 function LogoMark({ className = "h-14 w-14" }: { className?: string }) {
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
@@ -90,7 +87,14 @@ function LogoMark({ className = "h-14 w-14" }: { className?: string }) {
 
 function ThemeMenu() {
   const { choice, resolved, setChoice } = useTheme();
+  const { locale } = useLocale();
   const [open, setOpen] = useState(false);
+
+  const THEME_OPTIONS: { value: ThemeChoice; label: string; icon: typeof SunIcon }[] = [
+    { value: "light", label: t(locale, "themeLight"), icon: SunIcon },
+    { value: "dark", label: t(locale, "themeDark"), icon: MoonIcon },
+    { value: "system", label: t(locale, "themeSystem"), icon: MonitorIcon },
+  ];
 
   useEffect(() => {
     if (!open) return;
@@ -106,9 +110,9 @@ function ThemeMenu() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Pilih tema"
+        aria-label={t(locale, "themeChoose")}
         aria-expanded={open}
-        title="Pilih tema"
+        title={t(locale, "themeChoose")}
         className="flex h-9 w-9 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
       >
         {resolved === "dark" ? <SunIcon /> : <MoonIcon />}
@@ -116,7 +120,7 @@ function ThemeMenu() {
       {open && (
         <>
           <button
-            aria-label="Tutup menu tema"
+            aria-label={t(locale, "themeClose")}
             onClick={() => setOpen(false)}
             className="fixed inset-0 z-40 cursor-default"
             tabIndex={-1}
@@ -155,6 +159,7 @@ function ThemeMenu() {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { locale } = useLocale();
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
@@ -195,25 +200,25 @@ export default function Navbar() {
           aria-label="Navigasi utama"
         >
           <Link href="/" className={linkClass(pathname === "/")}>
-            Beranda
+            {t(locale, "navHome")}
           </Link>
           <Link
             href="/update-terbaru"
             className={linkClass(pathname === "/update-terbaru")}
           >
-            Update Terbaru
+            {t(locale, "navLatest")}
           </Link>
           <Link
             href="/semua-judul"
             className={linkClass(pathname === "/semua-judul")}
           >
-            Semua Judul
+            {t(locale, "navAll")}
           </Link>
           <Link href="/populer" className={linkClass(pathname === "/populer")}>
-            Populer
+            {t(locale, "navPopular")}
           </Link>
           <Link href="/list-saya" className={linkClass(pathname === "/list-saya")}>
-            List Saya
+            {t(locale, "navMyList")}
           </Link>
         </nav>
 
@@ -223,7 +228,7 @@ export default function Navbar() {
           type="button"
           onClick={() => setPaletteOpen(true)}
           className="hidden min-w-0 flex-1 items-center gap-2 rounded-full border border-slate-200 bg-slate-100/70 px-3.5 py-2 text-sm text-slate-500 transition hover:border-slate-300 hover:bg-slate-100 sm:flex sm:max-w-md dark:border-white/10 dark:bg-white/5 dark:text-zinc-400 dark:hover:border-white/20 dark:hover:bg-white/10"
-          aria-label="Buka pencarian"
+          aria-label={t(locale, "navSearchOpen")}
         >
           <svg
             viewBox="0 0 24 24"
@@ -237,7 +242,7 @@ export default function Navbar() {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <span className="min-w-0 flex-1 truncate text-left">Cari judul, penulis...</span>
+          <span className="min-w-0 flex-1 truncate text-left">{t(locale, "navSearchPlaceholder")}</span>
           <kbd className="shrink-0 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:border-white/15 dark:bg-white/10 dark:text-zinc-400">
             ⌘K
           </kbd>
@@ -246,7 +251,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setPaletteOpen(true)}
-          aria-label="Buka pencarian"
+          aria-label={t(locale, "navSearchOpen")}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:hidden dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
         >
           <svg
@@ -262,6 +267,8 @@ export default function Navbar() {
             <path d="m20 20-3.5-3.5" />
           </svg>
         </button>
+
+        <LocaleToggle />
 
         <ThemeMenu />
       </div>

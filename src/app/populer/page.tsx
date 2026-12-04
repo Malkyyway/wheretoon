@@ -4,6 +4,7 @@ import { getPopularTitles } from "@/data/titles";
 import { PAGE_SIZE, paginate, parsePageParam } from "@/lib/pagination";
 import Pagination from "@/components/Pagination";
 import TitleCard from "@/components/TitleCard";
+import PageHeader, { CountLine } from "@/components/PageHeader";
 
 export const metadata: Metadata = {
   title: { absolute: "Populer | WhereToon" },
@@ -28,15 +29,7 @@ async function PageCount({ searchParams }: { searchParams: SearchParams }) {
     popular,
     parsePageParam(params.page),
   );
-  return (
-    <p className="text-sm text-slate-500 dark:text-zinc-400">
-      Menampilkan{" "}
-      <span className="font-bold text-slate-900 dark:text-white">
-        {start}-{end}
-      </span>{" "}
-      dari {total} judul
-    </p>
-  );
+  return <CountLine start={start} end={end} total={total} />;
 }
 
 async function PopularGrid({ searchParams }: { searchParams: SearchParams }) {
@@ -86,24 +79,9 @@ export default function PopulerPage({
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Populer
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
-            Paling banyak dibaca minggu ini
-          </p>
-        </div>
+        <PageHeader titleKey="pagePopularTitle" descKey="pagePopularDesc" />
         <Suspense
-          fallback={
-            <p className="text-sm text-slate-500 dark:text-zinc-400">
-              Menampilkan{" "}
-              <span className="font-bold text-slate-900 dark:text-white">
-                1-{PAGE_SIZE}
-              </span>{" "}
-              dari {total} judul
-            </p>
-          }
+          fallback={<CountLine start={1} end={PAGE_SIZE} total={total} />}
         >
           <PageCount searchParams={searchParams} />
         </Suspense>

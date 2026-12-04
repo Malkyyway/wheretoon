@@ -1,18 +1,12 @@
 "use client";
 
 import Dropdown from "./Dropdown";
+import { useLocale } from "./LocaleProvider";
+import { t } from "@/lib/i18n";
 import {
-  SORT_OPTIONS,
   type SortKey,
   type StatusFilter,
 } from "@/lib/filterTitles";
-
-const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: "semua", label: "Semua" },
-  { value: "ongoing", label: "Ongoing" },
-  { value: "completed", label: "Tamat" },
-  { value: "hiatus", label: "Hiatus" },
-];
 
 /**
  * Kotak filter katalog (pencarian + dropdown status + pil genre) yang
@@ -40,11 +34,28 @@ export default function CatalogFilters({
   onSortChange: (s: SortKey) => void;
   genres: string[];
 }) {
+  const { locale } = useLocale();
+
+  const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
+    { value: "semua", label: t(locale, "filterAll") },
+    { value: "ongoing", label: "Ongoing" },
+    { value: "completed", label: t(locale, "statusCompleted") },
+    { value: "hiatus", label: "Hiatus" },
+  ];
+
+  const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+    { value: "default", label: t(locale, "sortDefault") },
+    { value: "terbaru", label: t(locale, "sortLatest") },
+    { value: "az", label: t(locale, "sortAZ") },
+    { value: "chapter", label: t(locale, "sortChapter") },
+    { value: "populer", label: t(locale, "sortPopular") },
+  ];
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.04]">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative flex-1">
-          <span className="sr-only">Cari judul</span>
+          <span className="sr-only">{t(locale, "filterSearchSr")}</span>
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -61,44 +72,44 @@ export default function CatalogFilters({
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Cari judul, penulis... (mis. Solo Leveling)"
+            placeholder={t(locale, "filterSearchPlaceholder")}
             className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-500/20"
           />
         </label>
         <span className="flex shrink-0 items-center gap-2 text-sm font-medium text-slate-600 dark:text-zinc-300">
-          Status
+          {t(locale, "filterStatus")}
           <Dropdown
             value={status}
             options={STATUS_OPTIONS}
             onChange={onStatusChange}
-            ariaLabel="Status"
+            ariaLabel={t(locale, "filterStatus")}
           />
         </span>
         <span className="flex shrink-0 items-center gap-2 text-sm font-medium text-slate-600 dark:text-zinc-300">
-          Urutkan
+          {t(locale, "filterSort")}
           <Dropdown
             value={sort}
             options={SORT_OPTIONS}
             onChange={onSortChange}
-            ariaLabel="Urutkan"
+            ariaLabel={t(locale, "filterSort")}
           />
         </span>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter genre">
-        {["Semua", ...genres].map((g) => (
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={t(locale, "filterGenreAria")}>
+        {[{ value: "Semua", label: t(locale, "filterAll") }, ...genres.map((g) => ({ value: g, label: g }))].map((opt) => (
           <button
-            key={g}
+            key={opt.value}
             type="button"
-            onClick={() => onGenreChange(g)}
-            aria-pressed={genre === g}
+            onClick={() => onGenreChange(opt.value)}
+            aria-pressed={genre === opt.value}
             className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
-              genre === g
+              genre === opt.value
                 ? "bg-emerald-950 text-white shadow-sm dark:ring-1 dark:ring-emerald-500/40"
                 : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/5 dark:text-zinc-300 dark:hover:bg-white/10"
             }`}
           >
-            {g}
+            {opt.label}
           </button>
         ))}
       </div>

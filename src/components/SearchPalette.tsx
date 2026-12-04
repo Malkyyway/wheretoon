@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { TITLES } from "@/data/titles";
 import CoverArt from "./CoverArt";
+import { useLocale } from "./LocaleProvider";
+import { t } from "@/lib/i18n";
 
 export default function SearchPalette({
   open,
@@ -14,6 +16,7 @@ export default function SearchPalette({
 }) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const { locale } = useLocale();
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -47,10 +50,10 @@ export default function SearchPalette({
       className="fixed inset-0 z-[100] flex items-start justify-center px-4 pt-24"
       role="dialog"
       aria-modal="true"
-      aria-label="Pencarian cepat"
+      aria-label={t(locale, "searchQuick")}
     >
       <button
-        aria-label="Tutup pencarian"
+        aria-label={t(locale, "searchClose")}
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-[2px]"
       />
@@ -73,14 +76,14 @@ export default function SearchPalette({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari judul, penulis, genre..."
-            aria-label="Cari judul, penulis, genre"
+            placeholder={t(locale, "searchPlaceholder")}
+            aria-label={t(locale, "searchPlaceholder")}
             className="w-full bg-transparent text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-zinc-500"
           />
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup"
+            aria-label={t(locale, "searchCloseBtn")}
             className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
           >
             <svg
@@ -98,12 +101,12 @@ export default function SearchPalette({
         </div>
 
         <p className="px-4 pb-1 pt-3 text-xs font-semibold text-slate-500 dark:text-zinc-400">
-          {query.trim() ? "Hasil pencarian" : "Jelajahi katalog"}
+          {query.trim() ? t(locale, "searchResults") : t(locale, "searchBrowse")}
         </p>
         <ul className="max-h-80 overflow-y-auto px-2 pb-2">
           {results.length === 0 ? (
             <li className="px-3 py-6 text-center text-sm text-slate-500 dark:text-zinc-400">
-              Tidak ada judul yang cocok dengan pencarian kamu.
+              {t(locale, "searchEmpty")}
             </li>
           ) : (
             results.map((t) => (
@@ -148,9 +151,9 @@ export default function SearchPalette({
             onClick={onClose}
             className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
           >
-            ↩ Lihat semua hasil
+            ↩ {t(locale, "searchSeeAll")}
           </Link>
-          <span>Esc untuk menutup</span>
+          <span>{t(locale, "searchEsc")}</span>
         </div>
       </div>
     </div>

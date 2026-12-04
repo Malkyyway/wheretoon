@@ -10,6 +10,8 @@ import {
   subscribeList,
   upsertEntry,
 } from "@/lib/tracker";
+import { useLocale } from "./LocaleProvider";
+import { t } from "@/lib/i18n";
 
 /**
  * Tombol quick-add di kanan atas poster kartu.
@@ -30,6 +32,7 @@ export default function QuickAddButton({
   );
   const entry = getEntry(list, slug);
   const inList = !!entry;
+  const { locale } = useLocale();
 
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -47,13 +50,11 @@ export default function QuickAddButton({
       onClick={handleClick}
       aria-label={
         inList
-          ? `Hapus ${title} dari List Saya`
-          : `Tambah ${title} ke List Saya`
+          ? `${t(locale, "quickRemoveAria")} ${title} ${t(locale, "quickRemoveAriaSuffix")}`
+          : `${t(locale, "quickAddAria")} ${title} ${t(locale, "quickAddAriaSuffix")}`
       }
       aria-pressed={inList}
-      title={
-        inList ? "Sudah di list - klik untuk menghapus" : "Tambah ke List Saya"
-      }
+      title={inList ? t(locale, "quickRemove") : t(locale, "quickAdd")}
       className={`absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-teal-900/90 text-lg font-bold leading-none text-white shadow-md backdrop-blur-sm transition-opacity duration-200 hover:bg-teal-800 ${
         inList
           ? "opacity-100"

@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   TITLES,
@@ -8,6 +10,8 @@ import {
 import TitleCard from "@/components/TitleCard";
 import CoverArt from "@/components/CoverArt";
 import RandomButton from "@/components/RandomButton";
+import { useLocale } from "@/components/LocaleProvider";
+import { t } from "@/lib/i18n";
 
 const HERO_GENRES = ["Fantasy", "Action", "Martial Arts", "Thriller", "Romance"];
 
@@ -20,6 +24,7 @@ const HERO_SPOTLIGHT = [
 ];
 
 export default function HomePage() {
+  const { locale } = useLocale();
   const popular = getPopularTitles().slice(0, 12);
   const recent = getRecentlyUpdated(6);
   const spotlight = HERO_SPOTLIGHT.map((s) => ({
@@ -58,35 +63,33 @@ export default function HomePage() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-100">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Agregator Komik Legal
+              {t(locale, "heroBadge")}
             </span>
             <h1 className="mt-5 max-w-xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-              Cari komik,{" "}
+              {t(locale, "heroTitleA")}{" "}
               <span className="bg-gradient-to-r from-emerald-300 to-emerald-500 bg-clip-text text-transparent">
-                baca di tempat resmi.
+                {t(locale, "heroTitleB")}
               </span>
             </h1>
             <p className="mt-4 max-w-xl leading-relaxed text-emerald-50/80">
-              WhereToon mengumpulkan link baca resmi dari WEBTOON, Tappytoon, dan
-              platform legal lainnya - plus tracker biar kamu nggak lupa sudah baca
-              sampai chapter berapa.
+              {t(locale, "heroDesc")}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href="/semua-judul"
                 className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-emerald-950 shadow hover:bg-emerald-50"
               >
-                Jelajahi katalog →
+                {t(locale, "heroExplore")} →
               </Link>
               <Link
                 href="/list-saya"
                 className="rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
               >
-                List saya
+                {t(locale, "heroMyList")}
               </Link>
             </div>
             <p className="mt-9 text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-100/60">
-              Langsung ke genre
+              {t(locale, "heroGenres")}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {HERO_GENRES.map((g) => (
@@ -132,17 +135,17 @@ export default function HomePage() {
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
             <h2 id="update-terbaru" className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Update Terbaru
+              {t(locale, "homeLatest")}
             </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
-              Episode terbaru yang terverifikasi
+              {t(locale, "homeLatestDesc")}
             </p>
           </div>
           <Link
             href="/update-terbaru"
             className="shrink-0 text-sm font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
           >
-            Lihat semua →
+            {t(locale, "seeAll")} →
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -156,17 +159,17 @@ export default function HomePage() {
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
             <h2 id="populer" className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Populer
+              {t(locale, "homePopular")}
             </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
-              Paling banyak dibaca minggu ini
+              {t(locale, "homePopularDesc")}
             </p>
           </div>
           <Link
             href="/populer"
             className="shrink-0 text-sm font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
           >
-            Lihat semua →
+            {t(locale, "seeAll")} →
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">

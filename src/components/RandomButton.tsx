@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useLocale } from "./LocaleProvider";
+import { t } from "@/lib/i18n";
 
 /**
  * Tombol "Komik acak": sekali klik langsung membuka satu judul acak dari
@@ -16,6 +18,7 @@ export default function RandomButton({
   className?: string;
 }) {
   const router = useRouter();
+  const { locale } = useLocale();
 
   const goRandom = () => {
     if (slugs.length === 0) return;
@@ -27,7 +30,7 @@ export default function RandomButton({
     <button
       type="button"
       onClick={goRandom}
-      aria-label="Buka komik acak"
+      aria-label={t(locale, "randomOpen")}
       className={className}
     >
       <svg
@@ -46,7 +49,7 @@ export default function RandomButton({
         <path d="m15 15 6 6" />
         <path d="M4 4l5 5" />
       </svg>
-      Komik acak
+      {t(locale, "randomComic")}
     </button>
   );
 }
