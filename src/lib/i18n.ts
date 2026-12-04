@@ -132,6 +132,7 @@ export const STRINGS = {
     listSummaryPlan: "mau dibaca",
     listSummaryCompleted: "selesai",
     listStorageNote: "Data tersimpan di browser ini (localStorage).",
+    listStorageNoteSynced: "Data tersimpan di akunmu dan tersinkron di semua device.",
     listStatTotal: "Total judul",
     listStatReading: "Lagi dibaca",
     listStatCompleted: "Selesai",
@@ -152,6 +153,86 @@ export const STRINGS = {
     pagePopularDesc: "Diurutkan berdasarkan jumlah tayangan",
     pageRecentTitle: "Update Terbaru",
     pageRecentDesc: "Episode terbaru yang terverifikasi",
+    navLogin: "Masuk",
+    navLogout: "Keluar",
+    authTitleLogin: "Masuk ke WhereToon",
+    authTitleRegister: "Buat akun WhereToon",
+    authEmail: "Email",
+    authPassword: "Password",
+    authPasswordHint: "Minimal 6 karakter",
+    authSubmitLogin: "Masuk",
+    authSubmitRegister: "Daftar",
+    authNoAccount: "Belum punya akun?",
+    authRegisterLink: "Daftar di sini",
+    authHasAccount: "Sudah punya akun?",
+    authLoginLink: "Masuk di sini",
+    authCheckEmail:
+      "Cek email kamu - kami mengirim link konfirmasi. Klik link itu untuk mengaktifkan akunmu.",
+    authErrorDefault: "Terjadi kesalahan. Coba lagi.",
+    authProcessing: "Memproses...",
+    authUsername: "Username",
+    authUsernameHint: "3-20 karakter, huruf, angka, dan underscore saja",
+    authUsernameError:
+      "Username harus 3-20 karakter dan hanya boleh huruf, angka, dan underscore",
+    authOrContinue: "atau lanjut dengan",
+    authContinueGoogle: "Lanjut dengan Google",
+    authContinueFacebook: "Lanjut dengan Facebook",
+    authContinueDiscord: "Lanjut dengan Discord",
+    authCallbackError: "Login gagal. Coba lagi.",
+    footerLegal: "Legal",
+    footerTerms: "Ketentuan Layanan",
+    footerPrivacy: "Kebijakan Privasi",
+    legalTermsTitle: "Ketentuan Layanan",
+    legalTermsIntro:
+      "Terakhir diperbarui: 4 Desember 2026. Dengan memakai WhereToon, kamu menyetujui ketentuan di bawah ini. Kami menulisnya dengan bahasa yang sederhana supaya mudah dipahami.",
+    termsAboutTitle: "1. Apa itu WhereToon",
+    termsAboutBody:
+      "WhereToon adalah agregator komik legal. Kami mengumpulkan tautan baca resmi dari platform seperti WEBTOON, Tappytoon, Manta, dan Manga Plus, supaya kamu bisa menemukan komik dan membacanya di sumber resmi. WhereToon tidak menyimpan atau menampilkan konten komik itu sendiri.",
+    termsAccountsTitle: "2. Akun",
+    termsAccountsBody:
+      "Kamu bisa membuat akun dengan email dan password, atau masuk lewat Google, Facebook, atau Discord. Kamu bertanggung jawab atas akun dan passwordmu - jangan dibagikan ke orang lain. Kalau kamu merasa akunmu dipakai orang lain, segera ganti passwordmu atau hubungi kami.",
+    termsListTitle: "3. List bacaan",
+    termsListBody:
+      "Akunmu bisa menyimpan list bacaan: judul komik, status baca (lagi dibaca, mau dibaca, selesai), dan progres chapter. Data ini tersimpan di akunmu dan tersinkron di semua device yang kamu pakai untuk masuk.",
+    termsUseTitle: "4. Penggunaan yang wajar",
+    termsUseBody:
+      "Gunakan WhereToon dengan wajar. Dilarang menyalahgunakan layanan, misalnya membanjiri server dengan permintaan otomatis, mencoba mengakses akun orang lain, atau memakai situs ini untuk hal yang melanggar hukum. Kami bisa membatasi atau menutup akun yang melanggar ketentuan ini.",
+    termsLinksTitle: "5. Tautan ke pihak ketiga",
+    termsLinksBody:
+      "Semua tautan baca mengarah ke platform resmi di luar WhereToon. Kami tidak mengontrol isi, harga, atau ketersediaan di platform tersebut - aturan dan ketentuan platform itu berlaku di sana.",
+    termsChangesTitle: "6. Perubahan layanan dan ketentuan",
+    termsChangesBody:
+      "Layanan dan ketentuan ini bisa berubah seiring waktu, misalnya saat ada fitur baru. Perubahan besar akan kami sampaikan di situs. Kalau kamu tetap memakai WhereToon setelah perubahan berlaku, berarti kamu menyetujui ketentuan yang baru.",
+    termsContactTitle: "7. Hubungi kami",
+    termsContactBody:
+      "Ada pertanyaan tentang ketentuan ini? Hubungi kami lewat email di bawah ini.",
+    legalPrivacyTitle: "Kebijakan Privasi",
+    legalPrivacyIntro:
+      "Terakhir diperbarui: 4 Desember 2026. Halaman ini menjelaskan data apa yang kami kumpulkan, kenapa kami mengumpulkannya, dan apa yang tidak kami lakukan dengan datamu.",
+    privacyCollectTitle: "1. Data yang kami kumpulkan",
+    privacyCollectBody:
+      "Kalau kamu membuat akun, kami menyimpan email dan username yang kamu isi. Kalau masuk lewat Google, Facebook, atau Discord, kami menerima nama dan email dari provider tersebut. Kalau kamu memakai List Saya, kami menyimpan judul komik, status baca, dan progres chapter di akunmu. Preferensi tema dan bahasa tersimpan di browser kamu sendiri (localStorage), bukan di server kami.",
+    privacyWhyTitle: "2. Kenapa data itu dikumpulkan",
+    privacyWhyBody:
+      "Data akun dipakai supaya kamu bisa masuk dan memakai List Saya di semua device. Tanpa akun, list bacaanmu hanya tersimpan di satu browser. Kami tidak memakai datamu untuk hal lain.",
+    privacyNoTitle: "3. Yang tidak kami lakukan",
+    privacyNoBody:
+      "Kami tidak menjual datamu, tidak menampilkan iklan, dan tidak memakai layanan analitik pihak ketiga untuk melacakmu. Data kamu tidak dibagikan ke pihak lain kecuali yang disebut di bawah ini.",
+    privacyThirdTitle: "4. Pihak ketiga",
+    privacyThirdBody:
+      "Akun dan data list bacaanmu disimpan di Supabase, dan situs ini di-host di Vercel. Google, Facebook, dan Discord hanya dipakai untuk login - mereka tidak menerima data list bacaanmu. Platform komik resmi (WEBTOON, Tappytoon, Manta, Manga Plus) punya kebijakan privasinya sendiri saat kamu membuka tautan mereka.",
+    privacyCookiesTitle: "5. Cookie dan penyimpanan lokal",
+    privacyCookiesBody:
+      "Kami memakai cookie dan localStorage di browser kamu untuk menjaga sesi login dan menyimpan preferensi tema dan bahasa. Tidak ada cookie pelacak iklan.",
+    privacyDeleteTitle: "6. Penyimpanan dan penghapusan data",
+    privacyDeleteBody:
+      "Data akunmu tersimpan selama akunmu aktif. Kalau kamu mau menghapus akun dan seluruh datamu, kirim email ke alamat di bawah ini dengan subjek 'Hapus Akun'. Kami akan menghapus akun dan semua baris list bacaanmu. Setelah dihapus, data tidak bisa dikembalikan.",
+    privacyAudienceTitle: "7. Pengguna",
+    privacyAudienceBody:
+      "WhereToon adalah situs untuk pembaca umum. Kami tidak mengumpulkan data dari anak-anak secara khusus, dan akun dibuat oleh pengguna sendiri.",
+    privacyContactTitle: "8. Hubungi kami",
+    privacyContactBody:
+      "Ada pertanyaan tentang privasi atau permintaan penghapusan data? Hubungi kami lewat email di bawah ini.",
   },
   en: {
     navHome: "Home",
@@ -266,6 +347,7 @@ export const STRINGS = {
     listSummaryPlan: "want to read",
     listSummaryCompleted: "completed",
     listStorageNote: "Your data is stored in this browser (localStorage).",
+    listStorageNoteSynced: "Saved to your account and synced across devices.",
     listStatTotal: "Total titles",
     listStatReading: "Reading",
     listStatCompleted: "Completed",
@@ -286,6 +368,86 @@ export const STRINGS = {
     pagePopularDesc: "Ranked by total views",
     pageRecentTitle: "Latest Updates",
     pageRecentDesc: "Latest verified episodes",
+    navLogin: "Sign in",
+    navLogout: "Sign out",
+    authTitleLogin: "Sign in to WhereToon",
+    authTitleRegister: "Create a WhereToon account",
+    authEmail: "Email",
+    authPassword: "Password",
+    authPasswordHint: "At least 6 characters",
+    authSubmitLogin: "Sign in",
+    authSubmitRegister: "Sign up",
+    authNoAccount: "No account yet?",
+    authRegisterLink: "Sign up here",
+    authHasAccount: "Already have an account?",
+    authLoginLink: "Sign in here",
+    authCheckEmail:
+      "Check your email - we sent a confirmation link. Click it to activate your account.",
+    authErrorDefault: "Something went wrong. Try again.",
+    authProcessing: "Processing...",
+    authUsername: "Username",
+    authUsernameHint: "3-20 characters, letters, numbers, and underscores only",
+    authUsernameError:
+      "Username must be 3-20 characters and contain only letters, numbers, and underscores",
+    authOrContinue: "or continue with",
+    authContinueGoogle: "Continue with Google",
+    authContinueFacebook: "Continue with Facebook",
+    authContinueDiscord: "Continue with Discord",
+    authCallbackError: "Sign-in failed. Try again.",
+    footerLegal: "Legal",
+    footerTerms: "Terms of Service",
+    footerPrivacy: "Privacy Policy",
+    legalTermsTitle: "Terms of Service",
+    legalTermsIntro:
+      "Last updated: December 4, 2026. By using WhereToon, you agree to the terms below. We wrote them in plain language so they are easy to understand.",
+    termsAboutTitle: "1. What WhereToon is",
+    termsAboutBody:
+      "WhereToon is a legal comics aggregator. We collect official reading links from platforms such as WEBTOON, Tappytoon, Manta, and Manga Plus, so you can find comics and read them on the official source. WhereToon does not host or display the comics themselves.",
+    termsAccountsTitle: "2. Accounts",
+    termsAccountsBody:
+      "You can create an account with an email and password, or sign in with Google, Facebook, or Discord. You are responsible for your account and password - do not share them with anyone. If you think someone else is using your account, change your password right away or contact us.",
+    termsListTitle: "3. Reading list",
+    termsListBody:
+      "Your account can store a reading list: comic titles, reading status (reading, want to read, completed), and chapter progress. This data is saved to your account and synced across every device you sign in on.",
+    termsUseTitle: "4. Acceptable use",
+    termsUseBody:
+      "Use WhereToon fairly. Do not abuse the service, for example by flooding our servers with automated requests, trying to access someone else's account, or using the site for anything illegal. We may restrict or close accounts that break these terms.",
+    termsLinksTitle: "5. Links to third parties",
+    termsLinksBody:
+      "All reading links go to official platforms outside WhereToon. We do not control their content, prices, or availability - the rules of those platforms apply there.",
+    termsChangesTitle: "6. Changes to the service and terms",
+    termsChangesBody:
+      "The service and these terms may change over time, for example when new features arrive. We will announce major changes on the site. If you keep using WhereToon after a change takes effect, you accept the updated terms.",
+    termsContactTitle: "7. Contact us",
+    termsContactBody:
+      "Questions about these terms? Reach us at the email below.",
+    legalPrivacyTitle: "Privacy Policy",
+    legalPrivacyIntro:
+      "Last updated: December 4, 2026. This page explains what data we collect, why we collect it, and what we do not do with your data.",
+    privacyCollectTitle: "1. Data we collect",
+    privacyCollectBody:
+      "If you create an account, we store the email and username you provide. If you sign in with Google, Facebook, or Discord, we receive your name and email from that provider. If you use My List, we store comic titles, reading status, and chapter progress on your account. Theme and language preferences are stored in your own browser (localStorage), not on our servers.",
+    privacyWhyTitle: "2. Why we collect it",
+    privacyWhyBody:
+      "Account data lets you sign in and use My List on every device. Without an account, your reading list is only stored in one browser. We do not use your data for anything else.",
+    privacyNoTitle: "3. What we do not do",
+    privacyNoBody:
+      "We do not sell your data, show ads, or use third-party analytics to track you. Your data is not shared with anyone except as described below.",
+    privacyThirdTitle: "4. Third parties",
+    privacyThirdBody:
+      "Your account and reading-list data are stored on Supabase, and this site is hosted on Vercel. Google, Facebook, and Discord are only used for sign-in - they do not receive your reading-list data. Official comic platforms (WEBTOON, Tappytoon, Manta, Manga Plus) have their own privacy policies when you open their links.",
+    privacyCookiesTitle: "5. Cookies and local storage",
+    privacyCookiesBody:
+      "We use cookies and localStorage in your browser to keep you signed in and to remember your theme and language preferences. There are no advertising tracking cookies.",
+    privacyDeleteTitle: "6. Storage and deletion",
+    privacyDeleteBody:
+      "Your account data is kept while your account is active. To delete your account and all your data, email the address below with the subject 'Delete Account'. We will delete the account and all of your reading-list rows. Deleted data cannot be recovered.",
+    privacyAudienceTitle: "7. Who this is for",
+    privacyAudienceBody:
+      "WhereToon is a general-audience site for comic readers. We do not specifically collect data from children, and accounts are created by users themselves.",
+    privacyContactTitle: "8. Contact us",
+    privacyContactBody:
+      "Questions about privacy or a data deletion request? Reach us at the email below.",
   },
 } as const;
 

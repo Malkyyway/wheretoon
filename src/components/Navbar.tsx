@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import SearchPalette from "./SearchPalette";
 import LocaleToggle from "./LocaleToggle";
 import { useLocale } from "./LocaleProvider";
 import { t } from "@/lib/i18n";
 import { useTheme, type ThemeChoice } from "./ThemeProvider";
+import { createClient } from "@/lib/supabase/client";
 
 function SunIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -157,7 +158,31 @@ function ThemeMenu() {
   );
 }
 
-export default function Navbar() {
+function LogoutButton() {
+  const router = useRouter();
+  const { locale } = useLocale();
+  const [busy, setBusy] = useState(false);
+
+  const onLogout = async () => {
+    setBusy(true);
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.refresh();
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={onLogout}
+      disabled={busy}
+      className="shrink-0 rounded-full border border-slate-200 bg-slate-100/70 px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
+    >
+      {t(locale, "navLogout")}
+    </button>
+  );
+}
+
+export default function Navbar({ displayName }: { displayName: string | null }) {
   const pathname = usePathname();
   const { locale } = useLocale();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -181,7 +206,10 @@ export default function Navbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-[#0a0f0d]/85">
+    <header
+      suppressHydrationWarning
+      className="sticky top-0 z-50 border-b border-slate-200 bg-white/85 backdrop-blur-xl dark:border-white/10 dark:bg-[#0a0f0d]/85"
+    >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <LogoMark />
@@ -271,6 +299,25 @@ export default function Navbar() {
         <LocaleToggle />
 
         <ThemeMenu />
+
+        {displayName ? (
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              title={displayName}
+              className="hidden max-w-36 truncate text-sm text-slate-600 sm:block dark:text-zinc-400"
+            >
+              {displayName}
+            </span>
+            <LogoutButton />
+          </div>
+        ) : (
+          <Link
+            href="/login"
+            className="shrink-0 rounded-full bg-emerald-600 px-3.5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 dark:bg-emerald-500 dark:text-black dark:hover:bg-emerald-400"
+          >
+            {t(locale, "navLogin")}
+          </Link>
+        )}
       </div>
 
       <SearchPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />

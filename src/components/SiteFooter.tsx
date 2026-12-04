@@ -70,6 +70,23 @@ export default function SiteFooter() {
                 <li>Manta</li>
               </ul>
             </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-zinc-500">
+                {t(locale, "footerLegal")}
+              </p>
+              <ul className="mt-3 space-y-2 text-sm">
+                <li>
+                  <Link href="/terms" className="text-slate-600 hover:text-emerald-600 dark:text-zinc-300 dark:hover:text-emerald-400">
+                    {t(locale, "footerTerms")}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/privacy" className="text-slate-600 hover:text-emerald-600 dark:text-zinc-300 dark:hover:text-emerald-400">
+                    {t(locale, "footerPrivacy")}
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-slate-200 pt-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-zinc-500">

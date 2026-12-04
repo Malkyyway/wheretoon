@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { getTitleBySlug } from "@/data/titles";
 import {
@@ -19,6 +19,7 @@ import {
 import CoverArt from "@/components/CoverArt";
 import Dropdown from "@/components/Dropdown";
 import { useLocale } from "@/components/LocaleProvider";
+import { createClient } from "@/lib/supabase/client";
 import { t, trackerStatusLabel } from "@/lib/i18n";
 
 const STATUS_ORDER: ListStatus[] = ["reading", "plan", "completed"];
@@ -34,6 +35,14 @@ export default function ListSayaPage() {
   const counts = countByStatus(list);
   const totalChapters = entries.reduce((sum, e) => sum + (e.chapter || 0), 0);
   const { locale } = useLocale();
+
+  // Kalau sedang login, list ini sudah tersinkron ke tabel reading_list
+  // (lihat ReadingListSync di layout). Kalau tamu, tetap localStorage.
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => setIsLoggedIn(!!data.user));
+  }, []);
 
   const stats = [
     { label: t(locale, "listStatTotal"), value: entries.length },
@@ -52,7 +61,7 @@ export default function ListSayaPage() {
         {entries.length === 0
           ? t(locale, "listEmptySub")
           : `${counts.reading} ${t(locale, "listSummaryReading")} · ${counts.plan} ${t(locale, "listSummaryPlan")} · ${counts.completed} ${t(locale, "listSummaryCompleted")}`}{" "}
-        {t(locale, "listStorageNote")}
+        {t(locale, isLoggedIn ? "listStorageNoteSynced" : "listStorageNote")}
       </p>
 
       {entries.length > 0 && (

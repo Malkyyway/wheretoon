@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import ReadingListSync from "@/components/ReadingListSync";
 import ThemeProvider from "@/components/ThemeProvider";
 import LocaleProvider from "@/components/LocaleProvider";
 import SiteFooter from "@/components/SiteFooter";
+import { createClient } from "@/lib/supabase/server";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -60,6 +63,30 @@ const themeScript = `(function(){try{var t=localStorage.getItem("wheretoon:theme
 // mesin pencari melihat bahasa yang benar sebelum hydration.
 const localeScript = `(function(){try{var s=localStorage.getItem("wheretoon:locale");var l=(s==="id"||s==="en")?s:(((navigator.language||"").toLowerCase().indexOf("id")===0)?"id":"en");document.documentElement.lang=l;}catch(e){}})();`;
 
+/** Navbar dengan status login (server): getUser() membaca cookie, jadi
+    harus di dalam <Suspense> agar halaman statis tetap bisa di-prerender.
+    Nama yang ditampilkan: username (daftar email) -> full_name (OAuth)
+    -> potongan email sebelum @ (akun lama tanpa username). */
+function displayNameFor(
+  user: { email?: string; user_metadata?: Record<string, unknown> } | null
+): string | null {
+  if (!user) return null;
+  const meta = user.user_metadata ?? {};
+  if (typeof meta.username === "string" && meta.username) return meta.username;
+  if (typeof meta.full_name === "string" && meta.full_name)
+    return meta.full_name;
+  const localPart = (user.email ?? "").split("@")[0];
+  return localPart || null;
+}
+
+async function NavbarWithUser() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return <Navbar displayName={displayNameFor(user)} />;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -73,7 +100,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: localeScript }} />
         <ThemeProvider>
           <LocaleProvider>
-            <Navbar />
+            <Suspense fallback={<Navbar displayName={null} />}>
+              <NavbarWithUser />
+            </Suspense>
+            <ReadingListSync />
 
             <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
 
