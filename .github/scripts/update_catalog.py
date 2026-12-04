@@ -2,8 +2,11 @@
 """WhereToon Manga Plus catalog updater (weekly, via GitHub Actions).
 
 Fetches the Manga Plus web API (title_list/allV2 + title_detailV4),
-detects new English series, refreshes episodes/updatedAt for the manga
-already in src/data/titles.ts, and appends new entries.
+detects new English series and one-shots, refreshes episodes/updatedAt
+for the manga already in src/data/titles.ts, and appends new entries
+(including their covers — update_catalog.py used to skip covers entirely,
+which is why aim-for-love / blood-and-steel were HTTP 404 until the
+2026-12-04 one-shot import fixed it).
 
 The API returns Protocol Buffers, not JSON. This script ships a tiny
 stdlib-only protobuf wire decoder, so no dependencies are needed.
@@ -105,14 +108,19 @@ def _chapters(fields):
         except Exception: continue
         d = {}
         for sf, swt, sv in sub:
-            if sf == 3 and swt == 2 and re.match(r"^#\d", _s(sv)): d["name"] = _s(sv)
+            # f3 is the chapter label: "#N" for series chapters, a label
+            # ("One-shot", "Creators", "ex", "Spin-off 1", ...) for
+            # single-chapter / special works. Any label + f6 timestamp is a
+            # chapter; the episode count is derived in title_detail().
+            if sf == 3 and swt == 2: d["name"] = _s(sv)
             elif sf == 6 and swt == 0: d["start_ts"] = sv
         if "name" in d and "start_ts" in d: out.append(d)
         else: out.extend(_chapters(sub))
     return out
 
-def title_detail(mid):
-    data = api_get(f"/title_detailV4?title_id={mid}&clang=eng")
+def title_detail(mid, data=None):
+    if data is None:
+        data = api_get(f"/title_detailV4?title_id={mid}&clang=eng")
     top = pb_parse(data)
     detail = None
     for fno, _, v in top:
@@ -126,6 +134,7 @@ def title_detail(mid):
             for tf, _, tv in pb_parse(v):
                 if tf == 2: out["title"] = _s(tv)
                 elif tf == 3: out["author"] = _s(tv)
+                elif tf == 4: out["portrait"] = _s(tv)
         elif fno == 3 and wt == 2:
             out["overview"] = _s(v)
         elif fno == 18 and wt == 0:
@@ -139,10 +148,60 @@ def title_detail(mid):
             out["chapters"].extend(_chapters(pb_parse(v)))
     if out["chapters"]:
         latest = max(out["chapters"], key=lambda c: c["start_ts"])
-        m = re.match(r"^#(\d+(?:\.\d+)?)", latest["name"])
-        out["episodes"] = int(float(m.group(1))) if m else None
+        # Episode count = highest "#N" number across chapters (not just the
+        # latest by timestamp: simultaneous releases share one timestamp, so
+        # max() tie-breaks on list order and can pick "#001" over "#004").
+        nums = [int(float(mm.group(1))) for c in out["chapters"]
+                for mm in [re.match(r"^#(\d+(?:\.\d+)?)", c["name"])] if mm]
+        if nums:
+            out["episodes"] = max(nums)
+        elif len(out["chapters"]) == 1:
+            # Single-chapter work with a label name ("One-shot", "Creators", "ex").
+            out["episodes"] = 1
+        else:
+            # Multi-chapter work with only labelled chapters (e.g. spin-offs).
+            out["episodes"] = len(out["chapters"])
         out["updated_at"] = datetime.fromtimestamp(latest["start_ts"], WIB).strftime("%Y-%m-%d")
+    # A one-shot is a finished single-chapter work: the "One-shot" tag, or a
+    # single chapter carrying a label name instead of a "#N" number.
+    _tags = [t.strip() for t in out.get("tags", [])]
+    _single_label = (len(out["chapters"]) == 1
+                     and not re.match(r"^#\d", out["chapters"][0]["name"]))
+    out["is_oneshot"] = ("One-shot" in _tags) or _single_label
     return out
+
+# ---------------- covers ----------------
+COVERS_DIR = os.path.join(ROOT, "public", "covers")
+# Cover downloads need this Referer or the jumpg-assets CDN returns 403.
+COVER_REFERER = "https://mangaplus.shueisha.co.jp/manga_list/completed"
+
+def dl_cover(slug, portrait, out_dir=None):
+    """Download + resize one cover. Mirrors update_webtoon.py's dl_cover:
+    covers are stored at 256px wide (Mal, 2026-12-04); the workflow
+    installs ffmpeg via apt, and if it is missing/fails anyway the
+    full-size file is kept — a cover failure must never kill the run."""
+    out = os.path.join(out_dir or COVERS_DIR, slug + ".jpg")
+    if os.path.exists(out) and os.path.getsize(out) > 2000: return slug, "skip"
+    if not portrait: return slug, "no-thumb"
+    tmp = out + ".tmp"
+    r = subprocess.run(["curl", "-s", "-L", "-o", tmp, "-H", f"User-Agent: {UA}",
+                        "-H", f"Referer: {COVER_REFERER}", "--max-time", "30", portrait],
+                       capture_output=True)
+    if not (os.path.exists(tmp) and os.path.getsize(tmp) > 2000):
+        if os.path.exists(tmp): os.remove(tmp)
+        return slug, "fail"
+    try:
+        r2 = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp,
+                             "-vf", "scale=256:-2", "-q:v", "4", out],
+                            capture_output=True)
+    except (FileNotFoundError, OSError):
+        r2 = None
+    if r2 is not None and r2.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 2000:
+        os.remove(tmp)
+        return slug, "ok"
+    if os.path.exists(out): os.remove(out)
+    os.replace(tmp, out)
+    return slug, "ok"
 
 # ---------------- titles.ts ----------------
 TRANS = str.maketrans({"ä": "a", "ö": "o", "ü": "u", "é": "e", "è": "e", "ê": "e",
@@ -201,7 +260,7 @@ def load_existing():
     slugs = set(re.findall(r'slug: "([^"]+)"', src))
     return src, ids, slugs
 
-def make_entry(detail, existing_slugs):
+def make_entry(detail, existing_slugs, status="ongoing"):
     slug = slugify(detail["title"])
     base, n = slug, 2
     while slug in existing_slugs:
@@ -219,17 +278,10 @@ def make_entry(detail, existing_slugs):
     se = f"\n    synopsisEn: {ts_str(detail['overview'])}," if detail.get("overview") else ""
     genres_ts = "[" + ", ".join(ts_str(g) for g in genres) + "]"
     entry = ('  {\n    id: %s,\n    slug: %s,\n    title: %s,\n    type: "manga",\n'
-             '    status: "ongoing",\n    genres: %s,\n    synopsis: "",%s%s%s%s%s\n'
+             '    status: "%s",\n    genres: %s,\n    synopsis: "",%s%s%s%s%s\n'
              '    links: [MANGAPLUS(%d)],\n  },') % (
-        ts_str(slug), ts_str(slug), ts_str(detail["title"]), genres_ts, se, au, ep, up, vw, detail["id"])
+        ts_str(slug), ts_str(slug), ts_str(detail["title"]), status, genres_ts, se, au, ep, up, vw, detail["id"])
     return entry, slug
-
-def load_one_shots():
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mangaplus-one-shots.json")
-    try:
-        return set(json.load(open(p))), p
-    except Exception:
-        return set(), p
 
 def main():
     ap = argparse.ArgumentParser()
@@ -242,26 +294,23 @@ def main():
     api_titles = all_english_titles()
     print(f"API English titles: {len(api_titles)}")
     src, existing_ids, existing_slugs = load_existing()
-    one_shots, one_shots_path = load_one_shots()
     new = [t for t in api_titles if t["id"] not in existing_ids]
-    known_os = [t for t in new if t["id"] in one_shots]
-    print(f"new titles not in titles.ts: {len(new)} ({len(known_os)} known one-shots skipped, no API call)")
-    new = [t for t in new if t["id"] not in one_shots]
+    print(f"new titles not in titles.ts: {len(new)}")
     entries = []
-    one_shots_dirty = False
+    new_covers = []  # (slug, portrait) for --apply cover downloads
     for t in new:
         d = title_detail(t["id"])
         time.sleep(0.3)
-        tags = [x.strip() for x in d.get("tags", [])]
-        if "One-shot" in tags:
-            print(f"  SKIP one-shot {t['id']} {d.get('title')}")
-            one_shots.add(t["id"])
-            one_shots_dirty = True
-            continue
-        entry, slug = make_entry(d, existing_slugs)
+        # One-shots are ordinary entries since the 2026-12-04 import (418
+        # titles): a finished single-chapter work, so status "completed".
+        # The old mangaplus-one-shots.json skip-list is gone (deleted).
+        status = "completed" if d.get("is_oneshot") else "ongoing"
+        entry, slug = make_entry(d, existing_slugs, status=status)
         existing_slugs.add(slug)
         entries.append(entry)
-        print(f"  NEW {t['id']} {d.get('title')} -> {slug} | genres={d.get('tags')} ep={d.get('episodes')} updated={d.get('updated_at')}")
+        if d.get("portrait"):
+            new_covers.append((slug, d["portrait"]))
+        print(f"  NEW {t['id']} {d.get('title')} -> {slug} | status={status} genres={d.get('tags')} ep={d.get('episodes')} updated={d.get('updated_at')}")
     # refresh episodes/updatedAt for manga already in the catalog
     refresh = []
     for mid in sorted(existing_ids):
@@ -270,14 +319,17 @@ def main():
         refresh.append(d)
     print(f"refreshed details for {len(refresh)} existing manga titles")
     if args.check:
-        print("CHECK mode: no file changes.")
+        print(f"CHECK mode: no file changes. ({len(new_covers)} covers would be downloaded on --apply.)")
         return
     # --apply: write refreshes + new entries, but only if something changed
     src = open(TITLES_TS).read()
     n_refreshed = 0
     for d in refresh:
         mid = d["id"]
-        pat = re.compile(r"  \{\n(?:[^\n]*\n)*?    links: \[MANGAPLUS\(" + str(mid) + r"\)\],\n  \},\n")
+        # Barrier-safe block pattern: body lines are 4-space-indented or
+        # blank, so the match can never span past the entry's closing "},"
+        # (the barrier-free form corrupted a neighbouring entry on 2026-11-29).
+        pat = re.compile(r"  \{\n(?:(?:    [^\n]*|\s*)\n)*?    links: \[MANGAPLUS\(" + str(mid) + r"\)\],\n  \},\n")
         bm = pat.search(src)
         if not bm:
             continue
@@ -312,14 +364,16 @@ def main():
         anchor = "];\n\nexport function getTitleBySlug"
         assert src.count(anchor) == 1
         src = src.replace(anchor, "\n".join(entries) + "\n" + anchor)
-    if one_shots_dirty:
-        json.dump(sorted(one_shots), open(one_shots_path, "w"))
-        print(f"one-shot exclusion list updated: {len(one_shots)} IDs")
     if entries or n_refreshed:
         open(TITLES_TS, "w").write(src)
         print(f"appended {len(entries)} new entries; refreshed episodes/updatedAt for {n_refreshed} existing entries")
-    elif not one_shots_dirty:
+    else:
         print("nothing changed.")
+    # covers for genuinely new entries (existing entries keep their covers;
+    # a missing cover for an old entry is a data job, not the updater's)
+    for slug, portrait in new_covers:
+        _, res = dl_cover(slug, portrait)
+        print(f"  cover {slug}: {res}")
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getPopularTitles } from "@/data/titles";
+import { TITLES } from "@/data/titles";
+import { sortTitles } from "@/lib/filterTitles";
 import { PAGE_SIZE, paginate, parsePageParam } from "@/lib/pagination";
 import Pagination from "@/components/Pagination";
 import TitleCard from "@/components/TitleCard";
@@ -9,7 +10,7 @@ import PageHeader, { CountLine } from "@/components/PageHeader";
 export const metadata: Metadata = {
   title: { absolute: "Populer | WhereToon" },
   description:
-    "Judul komik paling banyak dibaca minggu ini di WhereToon, dengan tautan baca resmi dari WEBTOON, Tappytoon, dan Manta.",
+    "Judul komik dengan tayangan terbanyak di WhereToon, dengan tautan baca resmi dari WEBTOON, Tappytoon, dan Manta.",
 };
 
 type SearchParams = Promise<{
@@ -19,12 +20,17 @@ type SearchParams = Promise<{
 /**
  * `searchParams` dibaca di dalam anak Suspense agar cangkang halaman
  * (judul + layout) tetap bisa di-prerender statis; hanya isi daftar
- * yang di-render per permintaan sesuai `?page=N`. Daftar diambil dari
- * getPopularTitles() agar selalu mengikuti flag `popular` di data.
+ * yang di-render per permintaan sesuai `?page=N`. Daftar diurutkan
+ * dari tayangan terbanyak lintas sumber (max WEBTOON views, Manga
+ * Plus views); judul tanpa statistik tayangan ada paling akhir.
  */
+function getRankedTitles() {
+  return sortTitles(TITLES, "populer");
+}
+
 async function PageCount({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const popular = getPopularTitles();
+  const popular = getRankedTitles();
   const { start, end, total } = paginate(
     popular,
     parsePageParam(params.page),
@@ -35,7 +41,7 @@ async function PageCount({ searchParams }: { searchParams: SearchParams }) {
 async function PopularGrid({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const { items, page, totalPages } = paginate(
-    getPopularTitles(),
+    getRankedTitles(),
     parsePageParam(params.page),
   );
   return (
@@ -75,7 +81,7 @@ export default function PopulerPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const total = getPopularTitles().length;
+  const total = getRankedTitles().length;
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">

@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
       - name: Install ffmpeg (cover resizing)
         # GitHub ubuntu runners do NOT ship ffmpeg; update_webtoon.py needs it
-        # to resize new covers to 192px (and falls back to full-size if absent).
+        # to resize new covers to 256px (and falls back to full-size if absent).
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Update catalog from Manga Plus API
         run: python3 .github/scripts/update_catalog.py --apply
@@ -33,6 +33,6 @@ jobs:
         run: |
           git config user.name "wheretoon-bot"
           git config user.email "wheretoon-bot@users.noreply.github.com"
-          git add src/data/titles.ts .github/scripts/mangaplus-one-shots.json public/covers/
+          git add src/data/titles.ts public/covers/
           git diff --cached --quiet || git commit -m "chore: weekly catalog update (Manga Plus + WEBTOON + Manta + Tappytoon)"
           git push

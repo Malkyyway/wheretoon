@@ -5,7 +5,7 @@ import type { Title } from "@/data/titles";
 import CoverArt from "./CoverArt";
 import QuickAddButton from "./QuickAddButton";
 import { useLocale } from "./LocaleProvider";
-import { formatDateShort, statusLabel } from "@/lib/i18n";
+import { formatCompact, formatDateShort, statusLabel, t } from "@/lib/i18n";
 
 const STATUS_STYLE: Record<string, string> = {
   ongoing: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
@@ -21,6 +21,7 @@ const STATUS_DOT: Record<string, string> = {
 
 export default function TitleCard({ title }: { title: Title }) {
   const { locale } = useLocale();
+  const views = Math.max(title.webtoonViews ?? 0, title.mangaPlusViews ?? 0);
   return (
     <article className="group relative overflow-hidden rounded-2xl bg-white transition duration-200 hover:ring-1 hover:ring-emerald-500/60 dark:bg-white/[0.04] dark:hover:ring-emerald-400/60">
       <Link href={`/judul/${title.slug}`} className="block">
@@ -51,6 +52,11 @@ export default function TitleCard({ title }: { title: Title }) {
             {title.title}
           </h3>
           <p className="mt-1.5 flex flex-wrap gap-1.5">
+            {views > 0 && (
+              <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                {formatCompact(views, locale)} {t(locale, "detailViews")}
+              </span>
+            )}
             {title.genres.slice(0, 2).map((g) => (
               <span
                 key={g}
